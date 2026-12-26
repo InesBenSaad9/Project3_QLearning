@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "gymnasium_version": "1.4.0",
+    "position_min": -1.2,
+    "position_max": 0.6,
+    "velocity_max": 0.07,
+    "n_actions": 3,
+    "goal_position": 0.5,
+    "force": 0.001,
+    "gravity": 0.0025,
+    "max_episode_steps": 200,
+    "reward_threshold": -110.0
+  },
+  "random_agent_extra": {
+    "episodes_200_steps": 100000,
+    "successes_200_steps": 0,
+    "episodes_no_limit": 1000,
+    "successes_no_limit": 1000,
+    "median_steps_no_limit": 31325.5,
+    "mean_steps_no_limit": 44291.767
+  }
+}
