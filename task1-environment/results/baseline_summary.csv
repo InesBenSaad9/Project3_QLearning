@@ -1,0 +1,4 @@
+policy,episodes,mean_reward,std_between_episodes,std_between_seeds,best_reward,worst_reward,success_rate_%,mean_max_position,best_max_position,cells_visited_%
+random,1500.0,-200.0,0.0,0.0,-200.0,-200.0,0.0,-0.387,-0.134,24.306
+always_right,1500.0,-200.0,0.0,0.0,-200.0,-200.0,0.0,-0.261,-0.149,10.417
+momentum,1500.0,-119.206,3.839,0.055,-113.0,-125.0,100.0,0.528,0.549,43.75

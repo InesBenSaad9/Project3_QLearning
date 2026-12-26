@@ -1,0 +1,7 @@
+# Python >= 3.10. Versions used to produce the Task 1 results.
+gymnasium[classic-control]==1.4.0
+numpy>=2.1
+matplotlib>=3.9
+pandas>=2.2
+jupyter>=1.0
+pytest>=8.0
