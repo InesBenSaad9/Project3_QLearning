@@ -17,7 +17,7 @@ Implementation and analysis of a tabular Q-Learning agent for the MountainCar-v0
 │   ├── qagent.py             # Shared Q-Learning module
 │   └── Project3_Q_Learning_MountainCar.ipynb
 ├── task4-visualization/      # Task 4: Visualization & analysis
-├── task5-comparison/         # Task 5: Comparison & discussion
+├── task5-comparison/         # Task 5: Experiments B (decay, ε min), figures, GIF
 ├── task6-integration/        # Task 6: Report assembly & README
 ├── rapport/                  # Final report (LaTeX)
 ├── presentation/             # Slides
@@ -56,7 +56,7 @@ print(f"Mean greedy reward: {sum(scores)/len(scores):.2f}")
 | 2 | Literature review | §2 |
 | 3 | Q-Learning agent implementation | §4.2, §5 |
 | 4 | Visualization & result analysis | §6 |
-| 5 | Comparison & discussion | §7 |
+| 5 | Experiments B: effect of decay and ε min | §7 |
 | 6 | Integration, intro, conclusion | §1, §8, §9 |
 
 ## Hyperparameters
