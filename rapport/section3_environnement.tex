@@ -1,0 +1,102 @@
+% Section 3 du rapport (Task 1). À inclure avec \input{section3_environnement}.
+% Paquets requis : babel (french), amsmath, booktabs, graphicx.
+\providecommand{\figtask}{figures}
+
+\section{Description de l'environnement}
+\label{sec:environnement}
+
+L'environnement est \texttt{MountainCar-v0}, de la bibliothèque Gymnasium (version 1.4.0). Une voiture se trouve au fond d'une vallée et doit atteindre un drapeau en haut de la colline de droite. Son moteur est trop faible pour monter directement : elle doit d'abord reculer sur la colline de gauche pour prendre de l'élan (figure~\ref{fig:env}). Ce problème vient de la thèse d'Andrew Moore (1990)~\cite{moore1990}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.85\linewidth]{\figtask/fig1_environment.png}
+  \caption{L'environnement MountainCar : zone de départ, actions et objectif.}
+  \label{fig:env}
+\end{figure}
+
+\subsection{États, actions et récompense}
+
+Le problème se formule comme un processus de décision markovien, résumé dans le tableau~\ref{tab:env}. La position et la vitesse suffisent à déterminer la suite du mouvement, donc l'état vérifie la propriété de Markov.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{@{}lp{10.2cm}@{}}
+    \toprule
+    Élément & Définition \\
+    \midrule
+    État & Position $x \in [-1{,}2\,;\,0{,}6]$ et vitesse $v \in [-0{,}07\,;\,0{,}07]$, continues \\
+    État initial & $x$ tirée uniformément dans $[-0{,}6\,;\,-0{,}4]$, $v = 0$ \\
+    Actions & 0 : pousser à gauche ; 1 : ne rien faire ; 2 : pousser à droite \\
+    Récompense & $-1$ à chaque pas, quelle que soit l'action \\
+    Fin par réussite & $x \geq 0{,}5$ (\texttt{terminated}) \\
+    Fin par limite & 200 pas écoulés (\texttt{truncated}) \\
+    Seuil de résolution & Récompense moyenne de $-110$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Caractéristiques de MountainCar-v0, lues dans l'environnement.}
+  \label{tab:env}
+\end{table}
+
+La récompense totale d'un épisode est l'opposé de sa durée : un score de $-120$ signifie que le drapeau a été atteint en 120 pas. Un épisode coupé par la limite obtient $-200$, le plus mauvais score possible.
+
+La distinction entre les deux fins d'épisode compte pour l'apprentissage. Quand le drapeau est atteint, il n'y a plus de récompense future. Quand l'épisode est coupé à 200 pas, l'état atteint garde une valeur, et la mise à jour de Q-Learning doit continuer à l'utiliser.
+
+\subsection{Dynamique et difficulté du problème}
+
+À chaque pas, l'action $a_t \in \{0, 1, 2\}$ modifie la vitesse, puis la position :
+\begin{align}
+  v_{t+1} &= v_t + 0{,}001\,(a_t - 1) - 0{,}0025\,\cos(3x_t) \label{eq:vitesse}\\
+  x_{t+1} &= x_t + v_{t+1}
+\end{align}
+Les deux valeurs sont ensuite ramenées dans leurs bornes, et la vitesse devient nulle si la voiture touche le mur de gauche.
+
+L'équation~\eqref{eq:vitesse} explique la difficulté. Le moteur change la vitesse d'au plus $0{,}001$ par pas, alors que la gravité peut la réduire de $0{,}0025$. Sur la pente de droite, la gravité l'emporte dès $x \approx -0{,}39$, juste après le fond de la vallée ($x \approx -0{,}52$) et loin du drapeau.
+
+La récompense ne guide pas l'agent : elle vaut $-1$ partout, donc rien ne lui indique qu'il s'approche du but. Reculer, qui semble éloigner de l'objectif, n'est utile que des dizaines de pas plus tard. C'est un problème de récompense retardée.
+
+\subsection{Baseline : l'agent aléatoire}
+
+Pour savoir si l'agent apprend, il faut un point de comparaison. Nous prenons un agent qui choisit chaque action au hasard, avec la même probabilité. Deux autres politiques sans apprentissage complètent la mesure : \emph{toujours à droite}, qui applique l'idée naïve, et \emph{élan}, une règle écrite à la main qui pousse dans le sens du mouvement.
+
+Chaque politique joue 500 épisodes pour chacune des trois graines 42, 123 et 7 (tableau~\ref{tab:baseline}). Les positions de départ sont celles de l'évaluation de l'agent Q-Learning, ce qui rend les scores comparables.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Politique & Récompense moyenne & Taux de réussite & Position max. moyenne \\
+    \midrule
+    \textbf{Aléatoire (baseline)} & $\mathbf{-200{,}0 \pm 0{,}0}$ & \textbf{0\,\%} & $\mathbf{-0{,}39}$ \\
+    Toujours à droite & $-200{,}0 \pm 0{,}0$ & 0\,\% & $-0{,}26$ \\
+    Élan (règle manuelle) & $-119{,}2 \pm 3{,}8$ & 100\,\% & $0{,}53$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Politiques sans apprentissage, 1\,500 épisodes chacune (moyenne $\pm$ écart-type entre épisodes).}
+  \label{tab:baseline}
+\end{table}
+
+L'agent aléatoire n'atteint jamais le drapeau. Ses poussées se compensent et la voiture reste au fond de la vallée : sa meilleure position sur 1\,500 épisodes est $-0{,}13$, pour un drapeau à $0{,}5$. Une simulation plus large de 100\,000 épisodes ne donne aucune réussite non plus. Sans la limite de 200 pas, il finit par arriver, mais en 31\,000 pas environ (médiane sur 1\,000 épisodes).
+
+Toujours pousser à droite échoue aussi : la voiture oscille sans dépasser $x = -0{,}14$. La règle d'élan réussit à chaque fois, en reculant d'abord jusqu'à la colline de gauche (figure~\ref{fig:traj}). Elle confirme que l'élan est la clé, mais reste au-dessous du seuil de $-110$.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.72\linewidth]{\figtask/fig2_trajectories.png}
+  \caption{Position de la voiture pour les trois politiques, à partir du même départ.}
+  \label{fig:traj}
+\end{figure}
+
+\subsection{Conséquences pour l'apprentissage}
+
+La baseline est donc de $-200$, avec 0\,\% de réussite. Tout score moyen supérieur à $-200$ montre que l'agent a appris à atteindre le drapeau au moins une partie du temps.
+
+L'exploration au hasard couvre mal l'espace des états. Avec la grille $12 \times 12$ de la section~4, l'agent aléatoire ne visite que 35 cases sur 144, toutes loin du drapeau (figure~\ref{fig:visites}). Un palier à $-200$ est donc attendu au début des courbes d'apprentissage.
+
+L'initialisation de la table Q à zéro aide à en sortir. Comme toutes les récompenses sont négatives, une action déjà essayée devient moins bonne qu'une action jamais essayée, ce qui pousse l'agent vers des états nouveaux.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.6\linewidth]{\figtask/fig4_random_visits.png}
+  \caption{États visités par l'agent aléatoire sur la grille $12 \times 12$ (1\,500 épisodes). Les cases grises ne sont jamais visitées.}
+  \label{fig:visites}
+\end{figure}
