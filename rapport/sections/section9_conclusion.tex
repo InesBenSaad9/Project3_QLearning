@@ -1,0 +1,16 @@
+% Section 9 - Task 6
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We implemented a tabular Q-Learning agent for MountainCar and repeated the experiments of Chavali et al. with several seeds. Starting from a table of zeros and a reward that says nothing about progress, the agent discovers that it must back up to gain momentum. A random agent never succeeds.
+
+Our results give a more cautious picture than the paper. The method works, but not reliably: the average score is $-155.4$ with 20\,000 episodes and $-134.6$ with 100\,000, below the $-110$ threshold in both cases. Of the four findings of the paper on the hyperparameters, we confirm only one: a low discount factor is harmful.
+
+The main lesson is about method. With three seeds, several of our own first conclusions were wrong or undecided; 200 seeds settled them. In reinforcement learning, a score without its number of runs and its spread says little.
+
+Three directions would extend this work:
+\begin{itemize}
+  \item \textbf{Separate the decay of $\varepsilon$ and $\alpha$.} This simple change gave our best score at 20\,000 episodes. It deserves a proper search.
+  \item \textbf{Tile coding.} Several shifted grids would smooth the borders between cells, which we believe cause much of the instability~\cite{sutton1996}.
+  \item \textbf{Comparison with SARSA and a deep Q-network}, with the same protocol and number of seeds, to test the efficiency claims of the paper.
+\end{itemize}

@@ -1,0 +1,53 @@
+% Section 8 - Task 6
+\section{General Discussion}
+\label{sec:discussion}
+
+\subsection{Summary of all experiments}
+Figure~\ref{fig:all} puts every configuration on the same scale, using the 200-seed averages.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=.9\linewidth]{figures/all_configurations.png}
+  \caption{Average score of each configuration over 200 seeds, compared with the paper. All rows use 20\,000 training episodes except ``100,000 episodes''.}
+  \label{fig:all}
+\end{figure}
+
+Three things clearly matter: the discount factor, a grid that is not too coarse, and the length of training. Longer training is worth about 21 points. The best result at 20\,000 episodes does not come from the paper: decaying $\varepsilon$ quickly while keeping $\alpha$ high for longer gives $-140.9$. In contrast, $\alpha=0.05$ and $\varepsilon_{\min}=0.1$ make no measurable difference.
+
+\subsection{Which conclusions of the paper hold?}
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}p{5.6cm}p{2.2cm}p{6.6cm}@{}}
+    \toprule
+    Claim of the paper & Our verdict & Evidence (200 seeds) \\
+    \midrule
+    The best configuration scores $-108$ & Not typical & $-155.4$ on average; 7.5\,\% of seeds pass $-110$ \\
+    A low $\gamma$ is harmful & Confirmed & $-171.6$, but no complete failure \\
+    $\alpha=0.05$ is harmful & Not found & $-151.9$, same as the reference \\
+    $\varepsilon_{\min}=0.1$ is harmful & Not found & $-157.5$, same as the reference \\
+    Decay 10 gives the same score & Not found & $-163.2$, about 8 points lower \\
+    \bottomrule
+  \end{tabular}
+  \caption{Claims of the paper compared with our results.}
+  \label{tab:claims}
+\end{table}
+
+\subsection{Why is our score lower?}
+We cannot know for certain, because the paper does not describe its protocol fully (Section~\ref{sec:gaps}). Three explanations are plausible, and they can add up:
+\begin{enumerate}
+  \item \textbf{A single run.} With a standard deviation of 22 points between seeds, one run can land far above the average. Our best seed out of 200 scores $-101.9$.
+  \item \textbf{Longer training.} The paper reports 8h46 of computation, much more than our 20\,000 episodes need. With 100\,000 episodes, 21\,\% of our trainings pass $-110$, instead of 7.5\,\%.
+  \item \textbf{Another measure.} If $-108$ is the best episode and not an average, it is easy to reach: our agents all have training episodes above $-90$ with the logarithmic schedule.
+\end{enumerate}
+
+\subsection{Why does the result vary so much?}
+A cell of the $12\times12$ grid is wide: 0.15 in position, which the car needs several steps to cross. Very different situations share the same Q-values, and the best action near one edge of the cell can be wrong near the other. The agent settles on a compromise that depends on the states it happened to visit first.
+
+The hand-written momentum rule makes the point well. It scores $-119.2$ with no learning at all, better than our average agent. The table can represent such a policy, but Q-Learning does not find it reliably.
+
+\subsection{Limits of our work}
+\begin{itemize}
+  \item The logarithmic schedule and the number of episodes are our own choices, so our results do not prove that the paper is wrong.
+  \item The 200-seed checks use a compiled copy of the environment with different random numbers. Its reference average ($-155.4$) is close to the one obtained with Gymnasium ($-153.0$ on three seeds, $-144.2$ on five).
+  \item We did not implement SARSA, so we cannot judge the claims of the paper about memory and time.
+\end{itemize}

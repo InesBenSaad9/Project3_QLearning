@@ -1,0 +1,50 @@
+% Section 6 - Task 4
+\section{Experimental Protocol and Experiments A: Effect of $\alpha$ and $\gamma$}
+\label{sec:alphagamma}
+
+\subsection{Protocol}
+\label{sec:protocol}
+All experiments share the same protocol:
+\begin{itemize}
+  \item \textbf{Reference configuration:} $\alpha=0.008$, $\gamma=0.99$, $\varepsilon_{\min}=0.01$, decay 100, $12\times12$ grid, 20\,000 episodes. These are the values of the best configuration of the paper; the number of episodes is our choice.
+  \item \textbf{One change at a time:} each experiment modifies a single parameter of the reference.
+  \item \textbf{Seeds:} each configuration is trained with seeds 42, 123 and 7.
+  \item \textbf{Score:} after training, the agent plays 500 episodes without exploration ($\varepsilon=0$). The score of a run is the mean reward of these episodes.
+  \item \textbf{200-seed check:} three seeds give a rough idea only. We therefore repeat each comparison on 200 seeds with a compiled copy of the algorithm and report the 95\,\% confidence interval of the mean.
+\end{itemize}
+
+\subsection{Results}
+\begin{table}[ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Seed} & & \\
+    \cmidrule(lr){3-5}
+    Configuration & Paper & 42 & 123 & 7 & Mean $\pm$ std & 200 seeds (95\,\% CI)\\
+    \midrule
+    \textbf{$\alpha=0.008$, $\gamma=0.99$} & $-108$ & $-122.2$ & $-183.5$ & $-153.3$ & $-153.0 \pm 30.6$ & $-155.4 \pm 3.1$ \\
+    $\alpha=0.05$, $\gamma=0.99$ & $-164$ & $-175.6$ & $-165.6$ & $-125.7$ & $-155.6 \pm 26.4$ & $-151.9 \pm 2.8$ \\
+    $\alpha=0.008$, $\gamma=0.55$ & $-200$ & $-144.8$ & $-166.4$ & $-197.9$ & $-169.7 \pm 26.7$ & $-171.6 \pm 2.5$ \\
+    $\alpha=0.05$, $\gamma=0.55$ & -- & $-196.9$ & $-199.9$ & $-180.3$ & $-192.4 \pm 10.6$ & $-187.9 \pm 2.1$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Greedy score for each $(\alpha, \gamma)$ (higher is better). The last row is not in the paper; it completes the $2\times2$ grid.}
+  \label{tab:alphagamma}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=.85\linewidth]{figures/learning_curves_alpha_gamma.png}
+  \caption{Training reward (500-episode moving average), mean of 3 seeds. The band goes from the lowest to the highest seed.}
+  \label{fig:curvesA}
+\end{figure}
+
+\paragraph{Discount factor.} Lowering $\gamma$ to 0.55 hurts: $-171.6$ against $-155.4$ on 200 seeds. With $\gamma=0.55$, a reward 10 steps away counts for only $0.55^{10} \approx 0.3\,\%$ of its value, and the flag is more than 80 steps away from the start. The agent is almost blind to it. Yet it still learns something, whereas the paper reports complete failure ($-200$).
+
+\paragraph{Learning rate.} Raising $\alpha$ to 0.05 makes no measurable difference with $\gamma=0.99$: $-151.9$ against $-155.4$, with overlapping intervals. During training the reward is higher for most of the run (Figure~\ref{fig:curvesA}), but this gain does not last in the final greedy score. The paper reports a clear loss ($-164$ against $-108$), which we do not find.
+
+\paragraph{Interaction.} The effect of $\alpha$ depends on $\gamma$. With $\gamma=0.55$, raising $\alpha$ costs about 16 points ($-187.9$ against $-171.6$). Changing one parameter at a time, as the paper does, cannot reveal this.
+
+\paragraph{Variance.} With three seeds, the standard deviation of the reference (30.6) is about twice the largest gap it has with a single-parameter change (16.7). The two seeds furthest apart differ by 61 points with identical settings. No conclusion can be drawn from one run.

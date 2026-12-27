@@ -1,0 +1,96 @@
+% Section 3 - Task 1. English version of section3_environnement.tex (same content and numbers).
+\section{Environment Description}
+\label{sec:env}
+
+We use \texttt{MountainCar-v0} from the Gymnasium library~\cite{gymnasium}, version 1.4.0. A car starts at the bottom of a valley and must reach a flag at the top of the right-hand hill. Its engine is too weak to climb directly: it must first back up the left-hand hill to gain momentum (Figure~\ref{fig:env}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.8\linewidth]{figures/task1_environment.png}
+  \caption{The MountainCar environment: start zone, actions and goal.}
+  \label{fig:env}
+\end{figure}
+
+\subsection{States, actions and reward}
+The problem is a Markov decision process, summarized in Table~\ref{tab:env}. Position and velocity are enough to determine the rest of the motion, so the state has the Markov property.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{@{}lp{10.2cm}@{}}
+    \toprule
+    Element & Definition \\
+    \midrule
+    State & Position $x \in [-1.2,\,0.6]$ and velocity $v \in [-0.07,\,0.07]$, both continuous \\
+    Initial state & $x$ drawn uniformly in $[-0.6,\,-0.4]$, $v = 0$ \\
+    Actions & 0: push left; 1: do nothing; 2: push right \\
+    Reward & $-1$ at every step, whatever the action \\
+    Success & $x \geq 0.5$ (\texttt{terminated}) \\
+    Time limit & 200 steps (\texttt{truncated}) \\
+    Solved threshold & Mean reward of $-110$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Characteristics of MountainCar-v0, read from the environment itself.}
+  \label{tab:env}
+\end{table}
+
+The total reward of an episode is minus its length: a score of $-120$ means that the flag was reached in 120 steps. An episode cut by the time limit scores $-200$, the worst possible value.
+
+The difference between the two endings matters for learning. When the flag is reached, there is no future reward. When the episode is cut at 200 steps, the state reached still has a value, and the Q-Learning update must keep using it.
+
+\subsection{Dynamics and difficulty}
+At each step, the action $a_t \in \{0,1,2\}$ changes the velocity, then the position:
+\begin{align}
+  v_{t+1} &= v_t + 0.001\,(a_t - 1) - 0.0025\,\cos(3x_t) \label{eq:velocity}\\
+  x_{t+1} &= x_t + v_{t+1}
+\end{align}
+Both values are then clipped to their bounds, and the velocity becomes zero if the car hits the left wall.
+
+Equation~\eqref{eq:velocity} explains the difficulty. The engine changes the velocity by at most $0.001$ per step, while gravity can reduce it by $0.0025$. On the right-hand slope, gravity wins from $x \approx -0.39$, just past the bottom of the valley ($x \approx -0.52$) and far from the flag.
+
+The reward does not guide the agent. It is $-1$ everywhere, so nothing signals that the goal is getting closer. Backing up, which seems to move away from the goal, only pays off dozens of steps later. This is a delayed-reward problem.
+
+\subsection{Baseline: the random agent}
+\label{sec:baseline}
+To know whether the agent learns, we need a point of comparison. We use an agent that picks each action at random with equal probability. Two other policies that do not learn complete the measurement: \emph{always right}, the naive idea, and \emph{momentum}, a hand-written rule that pushes in the direction of motion.
+
+Each policy plays 500 episodes for each of the seeds 42, 123 and 7 (Table~\ref{tab:baseline}). The starting positions are those used to evaluate the Q-Learning agent, so the scores can be compared.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Policy & Mean reward & Success rate & Mean max.\ position \\
+    \midrule
+    \textbf{Random (baseline)} & $\mathbf{-200.0 \pm 0.0}$ & \textbf{0\,\%} & $\mathbf{-0.39}$ \\
+    Always right & $-200.0 \pm 0.0$ & 0\,\% & $-0.26$ \\
+    Momentum (hand-written) & $-119.2 \pm 3.8$ & 100\,\% & $0.53$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Policies without learning, 1\,500 episodes each (mean $\pm$ standard deviation between episodes).}
+  \label{tab:baseline}
+\end{table}
+
+The random agent never reaches the flag. Its pushes cancel out and the car stays at the bottom: its best position over 1\,500 episodes is $-0.13$, for a flag at $0.5$. A larger simulation of 100\,000 episodes gives no success either. Without the 200-step limit it does arrive in the end, but after about 31\,000 steps (median over 1\,000 episodes).
+
+Always pushing right fails too: the car swings without passing $x = -0.14$. The momentum rule succeeds every time, by first backing up the left-hand hill (Figure~\ref{fig:traj}). It confirms that momentum is the key, but it stays below the $-110$ threshold.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.68\linewidth]{figures/task1_trajectories.png}
+  \caption{Position of the car under the three policies, from the same start.}
+  \label{fig:traj}
+\end{figure}
+
+\subsection{Consequences for learning}
+The baseline is $-200$ with 0\,\% success. Any mean score above $-200$ shows that the agent has learned to reach the flag at least some of the time.
+
+Random exploration covers the state space poorly. On the $12\times12$ grid of Section~\ref{sec:method}, the random agent visits only 35 cells out of 144, all far from the flag (Figure~\ref{fig:visits}). A plateau at $-200$ is therefore expected at the start of the learning curves.
+
+Initializing the Q-table at zero helps to leave this plateau. Since all rewards are negative, an action already tried becomes worse than one never tried, which pushes the agent towards new states.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.58\linewidth]{figures/task1_random_visits.png}
+  \caption{States visited by the random agent on the $12\times12$ grid (1\,500 episodes). Grey cells are never visited.}
+  \label{fig:visits}
+\end{figure}
