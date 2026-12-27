@@ -11,48 +11,30 @@ Implementation and analysis of a tabular Q-Learning agent for the MountainCar-v0
 ## Repository Structure
 
 ```
-├── task1-environment/        # Task 1: environment exploration and baselines
-├── task3-qlearning/          # Task 3: Q-Learning agent
+├── task1-environment/        # Task 1: Environment setup & exploration
+├── task2-literature/         # Task 2: Literature review
+├── task3-qlearning/          # Task 3: Q-Learning agent implementation
 │   ├── qagent.py             # Shared Q-Learning module
-│   └── Project3_Q_Learning_MountainCar (3).ipynb
-├── rapport/                  # Report sections (LaTeX)
-├── requirements.txt
+│   └── Project3_Q_Learning_MountainCar.ipynb
+├── task4-visualization/      # Task 4: Visualization & analysis
+├── task5-comparison/         # Task 5: Experiments B (decay, ε min), figures, GIF
+├── task6-integration/        # Task 6: Report assembly & README
+├── rapport/                  # Final report (LaTeX)
+├── presentation/             # Slides
 └── README.md
 ```
 
 ## Setup
 
-Python 3.10 or later.
-
 ```bash
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install gymnasium[classic-control] numpy matplotlib pandas
 ```
-
-Check the installation:
-
-```bash
-pytest task1-environment
-```
-
-## Baseline (Task 1)
-
-```bash
-python task1-environment/env_baseline.py
-```
-
-A random agent scores **-200 with 0% success** over 1,500 episodes: it never reaches the flag. Details in [`task1-environment/README.md`](task1-environment/README.md).
 
 ## Quick Start
 
 ```python
-# Run from the repository root
-import sys
-sys.path.insert(0, "task3-qlearning")
-
+from task3_qlearning.qagent import train, evaluate_greedy
 import gymnasium as gym
-from qagent import train, evaluate_greedy
 
 env = gym.make("MountainCar-v0")
 
@@ -68,14 +50,14 @@ print(f"Mean greedy reward: {sum(scores)/len(scores):.2f}")
 
 ## Task Distribution
 
-| Task | Description | Report sections |
+| Task | Description | Report Sections |
 |------|-------------|-----------------|
-| 1 | Environment and baseline | §3 |
-| 2 | Discretization | §4 part 1 |
-| 3 | Q-Learning agent | §4 part 2, §5 |
-| 4 | Experiments A: α and γ | §6 |
-| 5 | Experiments B: ε, decay, plots | §7 |
-| 6 | Literature and integration | §1, §2, §8, §9 |
+| 1 | Environment setup & exploration | §3 |
+| 2 | Literature review | §2 |
+| 3 | Q-Learning agent implementation | §4.2, §5 |
+| 4 | Visualization & result analysis | §6 |
+| 5 | Experiments B: effect of decay and ε min | §7 |
+| 6 | Integration, intro, conclusion | §1, §8, §9 |
 
 ## Hyperparameters
 
