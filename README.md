@@ -7,7 +7,7 @@ A tabular Q-Learning agent for MountainCar-v0 (Gymnasium), written from scratch,
 
 ![Trained agent](task5-comparison/figures/mountaincar_greedy.gif)
 
-**Deliverables:** [report (PDF)](rapport/main.pdf) · [slides (PPTX)](presentation/Project3_QLearning_MountainCar.pptx)
+**Deliverables:** [all the code in one notebook](Project3_QLearning_Complete.ipynb) · [report (PDF)](rapport/main.pdf) · [slides (PPTX)](presentation/Project3_QLearning_MountainCar.pptx)
 
 ## Main results
 
@@ -29,6 +29,7 @@ The agent learns to reach the flag, but the paper's -108 is not a typical score:
 ## Repository structure
 
 ```
+├── Project3_QLearning_Complete.ipynb  # Code of all the tasks in one file
 ├── task1-environment/              # Environment exploration and baselines
 ├── task2-discretization/           # discretize() and grid sizes 8 / 12 / 20
 ├── task3-qlearning/                # Q-Learning agent
@@ -54,6 +55,8 @@ pytest                         # 9 checks, a few seconds
 ```
 
 ## Quick start
+
+Open `Project3_QLearning_Complete.ipynb`: it contains Tasks 1 to 6 in order and needs no other code file. To use only the agent:
 
 ```python
 # Run from the repository root
