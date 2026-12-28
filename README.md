@@ -14,9 +14,18 @@ Implementation and analysis of a tabular Q-Learning agent for the MountainCar-v0
 ├── task1-environment/        # Task 1: environment exploration and baselines
 ├── task3-qlearning/          # Task 3: Q-Learning agent
 │   ├── qagent.py             # Shared Q-Learning module
+<<<<<<< HEAD
 │   └── Project3_Q_Learning_MountainCar (3).ipynb
 ├── rapport/                  # Report sections (LaTeX)
 ├── requirements.txt
+=======
+│   └── Project3_Q_Learning_MountainCar.ipynb
+├── task4-visualization/      # Task 4: Visualization & analysis
+├── task5-comparison/         # Task 5: Experiments B (decay, ε min), figures, GIF
+├── task6-integration/        # Task 6: Report assembly & README
+├── rapport/                  # Final report (LaTeX)
+├── presentation/             # Slides
+>>>>>>> origin/task5-epsilon-decay
 └── README.md
 ```
 
@@ -70,12 +79,21 @@ print(f"Mean greedy reward: {sum(scores)/len(scores):.2f}")
 
 | Task | Description | Report sections |
 |------|-------------|-----------------|
+<<<<<<< HEAD
 | 1 | Environment and baseline | §3 |
 | 2 | Discretization | §4 part 1 |
 | 3 | Q-Learning agent | §4 part 2, §5 |
 | 4 | Experiments A: α and γ | §6 |
 | 5 | Experiments B: ε, decay, plots | §7 |
 | 6 | Literature and integration | §1, §2, §8, §9 |
+=======
+| 1 | Environment setup & exploration | §3 |
+| 2 | Literature review | §2 |
+| 3 | Q-Learning agent implementation | §4.2, §5 |
+| 4 | Visualization & result analysis | §6 |
+| 5 | Experiments B: effect of decay and ε min | §7 |
+| 6 | Integration, intro, conclusion | §1, §8, §9 |
+>>>>>>> origin/task5-epsilon-decay
 
 ## Hyperparameters
 
