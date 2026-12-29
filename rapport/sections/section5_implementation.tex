@@ -1,0 +1,60 @@
+% Section 5 - Task 3
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Architecture}
+The agent is written in Python and uses only NumPy and Gymnasium. All the learning code is in one module, \file{task3-qlearning/qagent.py}, which every experiment imports without changing it. The results of the different tasks can therefore be compared directly.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lp{9.6cm}@{}}
+    \toprule
+    Function & Role \\
+    \midrule
+    \file{make\_discretizer} & Returns the function that maps an observation to a cell \\
+    \file{choose\_action} & $\varepsilon$-greedy choice with random tie-breaking \\
+    \file{q\_learning\_update} & Applies Equation~\eqref{eq:update} \\
+    \file{log\_schedule} & Logarithmic decay of $\varepsilon$ and $\alpha$ \\
+    \file{exponential\_schedule} & Exponential decay of $\varepsilon$ \\
+    \file{train} & Runs the full training, returns the Q-table and the reward of each episode \\
+    \file{evaluate\_greedy} & Plays $n$ episodes with $\varepsilon = 0$, returns their scores \\
+    \bottomrule
+  \end{tabular}
+  \caption{Public functions of \file{qagent.py}.}
+  \label{tab:functions}
+\end{table}
+
+\subsection{Training loop}
+Algorithm~\ref{alg:train} gives the training procedure. The update is applied after every step, not at the end of the episode.
+
+\begin{algorithm}[ht]
+  \caption{Training with the logarithmic schedule (\file{train})}
+  \label{alg:train}
+  $Q(s,a) \leftarrow 0$ for all $s, a$\;
+  \For{$t = 0, \dots, T-1$}{
+    compute $\varepsilon_t$ and $\alpha_t$ with Equation~\eqref{eq:log}\;
+    reset the environment; $s \leftarrow$ discretized observation\;
+    \Repeat{\textnormal{the flag is reached or 200 steps have passed}}{
+      choose $a$ with the $\varepsilon_t$-greedy rule\;
+      apply $a$; observe $r$ and the next state $s'$ (discretized)\;
+      update $Q(s,a)$ with Equation~\eqref{eq:update} and $\alpha_t$\;
+      $s \leftarrow s'$\;
+    }
+  }
+  \Return{$Q$}
+\end{algorithm}
+
+\subsection{Reproducibility}
+Each run is fully determined by its seed, which controls both the environment and the choices of the agent. The integration step checked this. Every configuration was trained again on another machine, and the scores were compared with those reported by each task: all 31 values match. Automatic tests also check the update rule on a hand-computed example, the two versions of the discretizer against each other, and the reproducibility of a short training (\file{pytest}).
+
+\subsection{Comparison of the two schedules}
+Over five seeds (42, 123, 2024, 7 and 99) and 20\,000 episodes, the logarithmic schedule gives a mean greedy score of $-144.2$, against $-155.6$ for the exponential one. The gap is smaller than the spread between seeds ($24.2$ and $12.8$), so it does not prove that one is better in the end. The logarithmic schedule does learn sooner: its mean training reward is $-168.1$ against $-189.9$. We use it in all the following experiments.
+
+The best agent of these runs (logarithmic schedule, seed 2024) scores $-115.7$. Figure~\ref{fig:policy} shows what it learned: in most cells, push left when moving left and right when moving fast to the right. This is close to the momentum rule of Section~\ref{sec:baseline}, but found by trial and error. Some isolated cells hold a different action, a sign that learning is not complete.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=.95\linewidth]{figures/learned_policy.png}
+  \caption{The best agent (seed 2024). Left: preferred action in each cell; white cells were never visited. Right: the path of one greedy episode, starting at the bottom of the valley.}
+  \label{fig:policy}
+\end{figure}

@@ -1,0 +1,49 @@
+% Section 2 - Task 6
+\section{Literature Review}
+\label{sec:literature}
+
+\subsection{Q-Learning}
+Q-Learning~\cite{watkins1992} estimates $Q(s,a)$, the total reward expected when taking action $a$ in state $s$ and acting optimally afterwards. It needs no model of the environment. It is also \emph{off-policy}: it learns the value of the best policy while following another one, which leaves the agent free to explore.
+
+Watkins and Dayan proved that the estimates converge to the optimal values, under conditions that matter for this project. The values must be stored in a table, every action must be tried again and again in every state, and the learning rate must decrease in a suitable way. Our setting does not meet all of them. Once the state is discretized, one cell mixes different real states, so the cell no longer determines what happens next. Convergence to the optimal policy is not guaranteed.
+
+SARSA is the \emph{on-policy} counterpart: its update uses the action actually taken next instead of the best one~\cite{sutton2018}.
+
+\subsection{Solving MountainCar}
+The problem comes from the thesis of Moore~\cite{moore1990}. Because its state is continuous, a plain table cannot be used directly. Three families of solutions exist:
+\begin{itemize}
+  \item \textbf{Discretization.} The state space is cut into cells and each cell is treated as one state. This is simple and easy to inspect, but nothing learned in one cell helps its neighbours, and the table grows quickly with the resolution.
+  \item \textbf{Linear approximation with tile coding.} Sutton~\cite{sutton1996} combined SARSA with several overlapping grids (CMAC) and obtained good results on MountainCar. Overlapping grids let neighbouring states share what they learn.
+  \item \textbf{Neural networks.} The deep Q-network of Mnih et al.~\cite{mnih2015} replaces the table with a network and scales to images, at the price of more computation and more delicate training.
+\end{itemize}
+
+\subsection{The reference paper}
+Chavali et al.~\cite{chavali2022} choose the first family. They apply tabular Q-Learning to \texttt{MountainCar-v0} and study four hyperparameters: the learning rate, the discount factor, $\varepsilon$ and its decay rate. Table~\ref{tab:paper} lists the scores they report. Starting from the best configuration, each experiment changes one parameter. The authors conclude that the method comes close to the reward threshold of the environment, and present it as more efficient in memory and time than SARSA and online Q-Learning.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Configuration & $\alpha$ & $\gamma$ & $\varepsilon_{\min}$ & Decay & Score \\
+    \midrule
+    \textbf{Best} & 0.008 & 0.99 & 0.01 & 100 & $\mathbf{-108}$ \\
+    Faster decay & 0.008 & 0.99 & 0.01 & \textbf{10} & $-109$ \\
+    More exploration & 0.008 & 0.99 & \textbf{0.1} & 100 & $-166$ \\
+    Higher learning rate & \textbf{0.05} & 0.99 & 0.01 & 100 & $-164$ \\
+    Lower discount factor & 0.008 & \textbf{0.55} & 0.01 & 100 & $-200$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Scores reported by Chavali et al. for a $12\times12$ grid.}
+  \label{tab:paper}
+\end{table}
+
+\subsection{What the paper leaves open}
+\label{sec:gaps}
+Several points prevent an exact reproduction:
+\begin{itemize}
+  \item the number of training episodes is not given, only the training time;
+  \item the ``decay rate'' is not defined by a formula;
+  \item the way the score is computed is not described (best episode, average, with or without exploration);
+  \item each configuration appears to be run once, with no mention of the random seed.
+\end{itemize}
+The last point is the most important. Henderson et al.~\cite{henderson2018} showed that in deep reinforcement learning, changing only the random seed can change the conclusion of a comparison. We test whether this also holds for a small table of 432 values.

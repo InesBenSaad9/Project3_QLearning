@@ -1,0 +1,64 @@
+% Section 4 - part 1: Task 2 (discretization), part 2: Task 3 (Q-Learning)
+\section{Methodology}
+\label{sec:method}
+
+\subsection{State discretization}
+\label{sec:discretization}
+
+\paragraph{Why.} Position and velocity are real numbers, so the agent almost never sees exactly the same state twice. A table with one row per state would be infinite, and nothing learned would ever be reused. We therefore group close states into cells and learn one value per cell and action.
+
+\paragraph{How.} Each variable is split into $N$ intervals of equal width. For a variable $z$ with bounds $[z_{\min}, z_{\max}]$, the index of the interval is
+\begin{equation}
+  i(z) = \min\!\left(N-1,\ \left\lfloor N\,\frac{z - z_{\min}}{z_{\max} - z_{\min}} \right\rfloor\right).
+\end{equation}
+The minimum keeps the upper bound inside the table. The discrete state is the pair $\big(i(x), i(v)\big)$. For example, the start $(x,v) = (-0.445,\,0)$ falls in cell $(5,6)$ when $N=12$.
+
+\paragraph{Choice of $N$.} A coarse grid is learned quickly but mixes states that need different actions. A fine grid is more precise but has more values to learn, each visited less often. Table~\ref{tab:bins} compares the three sizes we tested.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    $N$ & Cell width $(x, v)$ & Q-values & Random coverage & 3 seeds & 200 seeds (95\,\% CI) \\
+    \midrule
+    8  & $0.225$, $0.0175$ & 192  & 18.8\,\% & $-187.1$ & $-190.1 \pm 2.4$ \\
+    12 & $0.150$, $0.0117$ & 432  & 17.4\,\% & $-153.0$ & $\mathbf{-155.4 \pm 3.1}$ \\
+    20 & $0.090$, $0.0070$ & 1200 & 12.8\,\% & $-150.3$ & $-160.0 \pm 2.5$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effect of the grid size. \emph{Random coverage} is the share of cells visited by a random agent in 100 episodes. The last two columns give the greedy score after 20\,000 training episodes (protocol of Section~\ref{sec:protocol}).}
+  \label{tab:bins}
+\end{table}
+
+With $N=8$, one cell covers an eighth of the valley and the agent rarely finds a policy that works. $N=12$ and $N=20$ are close, with a small advantage for 12 in the 200-seed check. The finer grid mainly needs more experience: after 100\,000 episodes the two are level ($-133.1 \pm 1.8$ for $N=20$, $-134.6 \pm 2.8$ for $N=12$, 200 seeds). We keep $N=12$, the value of the paper, for all other experiments.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/task2_discretization_grids.png}
+  \caption{The three grids, with the states visited by a random agent in red.}
+  \label{fig:grids}
+\end{figure}
+
+\subsection{The Q-Learning agent}
+\label{sec:agent}
+
+\paragraph{Update rule.} The table $Q$ has $12\times12\times3 = 432$ values, all initialized at 0. After each step $(s, a, r, s')$, the agent applies
+\begin{equation}
+  Q(s,a) \leftarrow Q(s,a) + \alpha\,\big[\,y - Q(s,a)\,\big],
+  \qquad
+  y = \begin{cases}
+    r & \text{if the flag is reached,}\\
+    r + \gamma \max_{a'} Q(s',a') & \text{otherwise.}
+  \end{cases}
+  \label{eq:update}
+\end{equation}
+The learning rate $\alpha$ sets how much each new observation counts. The discount factor $\gamma$ sets how much future rewards count. An episode cut by the 200-step limit uses the second case, because the car could have continued (Section~\ref{sec:env}).
+
+\paragraph{Exploration.} The agent is $\varepsilon$-greedy: it takes a random action with probability $\varepsilon$, and otherwise the action with the highest Q-value. Ties are broken at random. This matters at the start, when all values are equal: always taking the first action would push the car left all the time.
+
+\paragraph{Decay schedules.} The agent should explore a lot at first and less later. The paper gives a ``decay rate'' of 100 without a formula, so we tested two schedules for episode $t$:
+\begin{align}
+  \text{exponential:}\quad & \varepsilon_t = \max\big(\varepsilon_{\min},\ \varepsilon_0\, d^{\,t}\big), \quad \varepsilon_0 = 1,\ d = 0.9999, \\
+  \text{logarithmic:}\quad & \varepsilon_t = \max\!\Big(\varepsilon_{\min},\ \min\!\big(1,\ 1 - \log_{10}\tfrac{t+1}{\text{decay}}\big)\Big). \label{eq:log}
+\end{align}
+In the logarithmic schedule, $\alpha_t$ follows the same formula, with the chosen $\alpha$ as its minimum. With decay~100, both stay at 1 for 100 episodes, then reach their minimum around episode 1\,000. This schedule is our interpretation of the paper.

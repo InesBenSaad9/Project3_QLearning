@@ -1,0 +1,55 @@
+% Final report. Build from this folder:  latexmk -pdf main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,booktabs,graphicx,array}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\file}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\large ESPRIT --- Machine Learning\par}
+  \vspace{0.3cm}
+  {\large Project 3 --- Academic year 2026--2027\par}
+  \vspace{2.5cm}
+  {\Huge\bfseries Tabular Q-Learning\\[0.4cm] for MountainCar-v0\par}
+  \vspace{1cm}
+  {\large Reproduction and critical analysis of\\ Chavali et al., IEEE MysuruCon 2022\par}
+  \vspace{2.5cm}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Farouk Kbada & Environment and baseline (\S 3)\\
+    Med Aziz Sassi & Discretization (\S 4.1)\\
+    Ines Ben Saad & Q-Learning agent (\S 4.2, \S 5)\\
+    Feriel Kouka & Experiments A: $\alpha$ and $\gamma$ (\S 6)\\
+    Mohamed Aziz Maghraoui & Experiments B: $\varepsilon$ and decay (\S 7)\\
+    Youssef Slama & Literature and integration (\S 1, \S 2, \S 8, \S 9)\\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\small Code and results: \url{https://github.com/InesBenSaad9/Project3_QLearning}\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{sections/section1_introduction}
+\input{sections/section2_literature}
+\input{sections/section3_environment}
+\input{sections/section4_methodology}
+\input{sections/section5_implementation}
+\input{sections/section6_experiments_alpha_gamma}
+\input{sections/section7_experiments_epsilon}
+\input{sections/section8_discussion}
+\input{sections/section9_conclusion}
+\input{sections/references}
+\end{document}
