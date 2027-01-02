@@ -1,0 +1,73 @@
+% Report section 7 - Task 5. Needs: \usepackage{graphicx, booktabs}
+% Copy of task5-comparison/section7.tex; only the figure paths change.
+\section{Experiments B: Effect of the Exploration Parameters}
+\label{sec:exploration}
+
+\subsection{Protocol}
+We vary the two parameters that control exploration, one at a time. The
+\emph{decay} sets when $\varepsilon$ falls: it reaches its minimum around episode
+100 with decay~10, and around episode 1\,000 with decay~100
+(Figure~\ref{fig:eps}). The minimum $\varepsilon_{\min}$ sets the share of random
+actions that remains afterwards (1\,\% or 10\,\%). Everything else is fixed:
+logarithmic schedule, $\alpha = 0.008$, $\gamma = 0.99$, $12 \times 12$ bins,
+20\,000 episodes, seeds 42, 123 and 7. The score is the mean reward over 500
+greedy episodes ($\varepsilon = 0$).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/task5_epsilon_schedules.png}
+  \caption{$\varepsilon$ over the episodes for the three configurations.}
+  \label{fig:eps}
+\end{figure}
+
+\subsection{Results}
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Configuration & Paper & 3 seeds & 200 seeds (95\,\% CI) \\
+    \midrule
+    Base (decay 100, $\varepsilon_{\min}=0.01$) & $-108$ & $-153.0$ & $-155.4 \pm 3.1$ \\
+    decay 10 & $-109$ & $-159.9$ & $-163.2 \pm 2.7$ \\
+    $\varepsilon_{\min}=0.1$ & $-166$ & $-154.5$ & $-157.5 \pm 2.2$ \\
+    \midrule
+    decay 10 on $\varepsilon$ only & -- & -- & $-140.9 \pm 3.0$ \\
+    decay 10 on $\alpha$ only & -- & -- & $-161.6 \pm 2.5$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Greedy score per configuration (higher is better).}
+  \label{tab:exploration}
+\end{table}
+
+With three seeds, the means differ by at most 7 points, while two seeds of the
+same configuration differ by up to 61 points. This is too few to rank the
+configurations, so we repeated the comparison on 200 seeds with a compiled copy
+of the algorithm (Table~\ref{tab:exploration}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/task5_learning_curves.png}
+  \caption{Training reward, mean of 3 seeds. The band goes from the lowest to the
+  highest seed.}
+  \label{fig:curves}
+\end{figure}
+
+\paragraph{Decay.} Decay 10 learns more slowly: its average reward passes $-180$
+after about 6\,000 to 6\,700 episodes, against about 1\,200 for the base
+(Figure~\ref{fig:curves}). Its final score is also lower. In our implementation
+the decay drives both $\varepsilon$ and the learning rate $\alpha$, and the loss
+comes from $\alpha$: it becomes very small before the agent has often seen the
+flag. When only $\varepsilon$ decays faster, the score is the best of all ($-140.9$).
+
+\paragraph{Minimum exploration.} Raising $\varepsilon_{\min}$ to 0.1 has no
+measurable effect on the greedy score.
+
+\subsection{Comparison with the paper}
+We do not reproduce the two results of the paper. It reports the same score with
+decay 10 for a training time about five times shorter (1h42 against 8h46). With a
+fixed number of episodes, our computing time is the same for all configurations.
+It also reports a much lower score with $\varepsilon_{\min}=0.1$. Two differences
+may explain this. The paper gives neither its decay formula nor its number of
+episodes, so our schedule is an interpretation. It does not describe its
+evaluation either: if the score was measured with $\varepsilon$ still active,
+10\,\% of random actions would lower it directly, whereas our evaluation is greedy.

@@ -1,0 +1,22 @@
+% Section 1 - Task 6
+\section{Introduction}
+\label{sec:intro}
+
+In reinforcement learning, an agent learns by trial and error: it acts, receives a reward, and adjusts its behaviour to collect more reward in the long run. No one shows it the right action. This makes the approach attractive for control problems where the goal is easy to state but the strategy is hard to write down.
+
+MountainCar is a classic example. A car sits at the bottom of a valley and must reach a flag on the right-hand hill, but its engine is too weak to climb directly. It has to drive \emph{away} from the flag first, then use the momentum. Two things make this hard to learn: the useful action looks wrong at first, and the reward ($-1$ per step) says nothing until the flag is reached.
+
+This project reproduces the work of Chavali et al.~\cite{chavali2022}, who solve MountainCar with tabular Q-Learning. Their method cuts the continuous state into a $12\times12$ grid and stores one value per cell and action. They report a best score of $-108$, just above the $-110$ threshold at which the environment is considered solved.
+
+\subsection{Objectives}
+\begin{enumerate}
+  \item Implement the agent and its discretization from scratch, without a reinforcement learning library.
+  \item Reproduce the experiments of the paper on the learning rate $\alpha$, the discount factor $\gamma$, the exploration rate $\varepsilon$ and its decay.
+  \item Check whether the conclusions hold when training is repeated with several random seeds.
+\end{enumerate}
+
+\subsection{Main result}
+The agent learns: a random agent never reaches the flag, while ours reaches it in most evaluation episodes. However, we do not reproduce the score of the paper. With its best configuration and 20\,000 episodes, our agent scores $-155.4$ on average over 200 trainings, and only 7.5\,\% of them pass the $-110$ threshold. Five times more training raises the average to $-134.6$. The result also changes by tens of points from one seed to the next. A score of $-108$ is therefore possible for a lucky run, but it does not describe what the method usually gives.
+
+\subsection{Organization of the report}
+Section~\ref{sec:literature} presents the paper and the related work, and Section~\ref{sec:env} the environment and the baseline. Sections~\ref{sec:method} and~\ref{sec:implementation} describe the method and its implementation. Sections~\ref{sec:alphagamma} and~\ref{sec:exploration} report the experiments, which Section~\ref{sec:discussion} discusses before the conclusion.
